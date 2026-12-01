@@ -34,12 +34,15 @@ def write(path, text):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding='utf-8')
 def pub_html(p):
+    venue = p['venue'].strip()
+    if re.search(r'review|revision', p['type'], re.I):
+        venue = re.sub(r'^(?:manuscript\s+)?(?:under\s+)?(?:major\s+)?(?:review|revision)\s*[·:–—-]\s*', '', venue, flags=re.I)
     doi = p.get('doi', '')
     if doi and not doi.startswith('https://doi.org/'): raise ValueError('Unsupported DOI URL')
     doi_link = ' · <a class="doi" href="'+esc(doi)+'">DOI ↗</a>' if doi else ''
     paper4 = p.get('paper') == 'Paper 4'
     anchor = ' id="paper-4"' if paper4 else ''
-    return f'''<article class="pub"{anchor}><div class="year">{esc(p['year'] or '—')}</div><div><span class="type">{esc(p['type'])}</span><h3>{esc(p['title'])}</h3><p>{esc(p['authors'])}</p><p class="venue"{' hidden' if not p['venue'].strip() and not doi else ''}><span class="venue-text">{esc(p['venue'])}</span>{doi_link}</p>{'<p>'+esc(p['note'])+'</p>' if p.get('note', '').strip() else ''}<div class="pub-links">{''.join(link(i) for i in p.get('links', []))}</div></div></article>'''
+    return f'''<article class="pub"{anchor}><div class="year">{esc(p['year'] or '—')}</div><div><span class="type">{esc(p['type'])}</span><h3>{esc(p['title'])}</h3><p>{esc(p['authors'])}</p><p class="venue"{' hidden' if not venue and not doi else ''}><span class="venue-text">{esc(venue)}</span>{doi_link}</p>{'<p>'+esc(p['note'])+'</p>' if p.get('note', '').strip() else ''}<div class="pub-links">{''.join(link(i) for i in p.get('links', []))}</div></div></article>'''
 def inline(text):
     text = esc(text)
     text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
